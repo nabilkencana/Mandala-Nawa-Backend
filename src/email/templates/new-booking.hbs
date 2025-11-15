@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #87A96B, #2F4F4F); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+        .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }
+        .booking-details { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .service-item { background: #f0f0f0; padding: 10px; margin: 5px 0; border-radius: 5px; }
+        .urgent { background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 New Booking Request!</h1>
+            <p>You have received a new booking request from {{booking.brandName}}</p>
+        </div>
+        
+        <div class="content">
+            <div class="urgent">
+                <strong>⚠️ Action Required:</strong> Please contact the client within 24 hours.
+            </div>
+
+            <div class="booking-details">
+                <h2>📋 Booking Details</h2>
+                <p><strong>Brand/Company:</strong> {{booking.brandName}}</p>
+                <p><strong>Contact Person:</strong> {{booking.contactName}}</p>
+                <p><strong>Email:</strong> {{booking.email}}</p>
+                <p><strong>Phone:</strong> {{booking.phone}}</p>
+                <p><strong>Event Type:</strong> {{booking.eventType}}</p>
+                <p><strong>Event Date:</strong> {{eventDate}}</p>
+                <p><strong>Location:</strong> {{booking.location}}</p>
+                <p><strong>Budget:</strong> {{budget}}</p>
+                <p><strong>Submitted:</strong> {{bookingDate}}</p>
+            </div>
+
+            <div class="booking-details">
+                <h2>🛠️ Requested Services</h2>
+                {{#each services}}
+                <div class="service-item">
+                    <strong>{{this.title}}</strong><br>
+                    <small>{{this.category}}</small>
+                </div>
+                {{/each}}
+            </div>
+
+            <div class="booking-details">
+                <h2>📝 Project Description</h2>
+                <p>{{booking.description}}</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="{{ADMIN_URL}}/bookings/{{booking.id}}" 
+                   style="background: #87A96B; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+                   👀 View in Admin Panel
+                </a>
+            </div>
+
+            <div style="margin-top: 30px; padding: 15px; background: #e7f3ff; border-radius: 5px;">
+                <strong>💡 Quick Actions:</strong><br>
+                • Reply to client email: {{booking.email}}<br>
+                • Call client: {{booking.phone}}<br>
+                • Update booking status in admin panel
+            </div>
+        </div>
+    </div>
+</body>
+</html>

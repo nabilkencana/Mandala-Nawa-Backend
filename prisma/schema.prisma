@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      UserRole @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Service {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  icon        String?
+  category    ServiceCategory
+  isActive    Boolean   @default(true)
+  isPopular   Boolean   @default(false)
+  isPremium   Boolean   @default(false)
+  priceFrom   Float?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  features    ServiceFeature[]
+  projects    Project[]
+
+  @@map("services")
+  bookingServices BookingService[]
+}
+
+model ServiceFeature {
+  id        Int      @id @default(autoincrement())
+  name      String
+  serviceId Int
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@map("service_features")
+}
+
+model Project {
+  id          Int          @id @default(autoincrement())
+  title       String
+  description String
+  category    ProjectCategory
+  client      String
+  role        String
+  year        Int
+  insights    String?
+  isFeatured  Boolean      @default(false)
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  serviceId   Int?
+  service     Service?     @relation(fields: [serviceId], references: [id])
+  images      ProjectImage[]
+  teamMembers ProjectTeam[]
+
+  @@map("projects")
+}
+
+model ProjectImage {
+  id        Int      @id @default(autoincrement())
+  url       String
+  altText   String?
+  isPrimary Boolean  @default(false)
+  projectId Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_images")
+}
+
+model Team {
+  id        Int      @id @default(autoincrement())
+  name      String
+  position  String
+  bio       String?
+  quote     String?
+  image     String?
+  email     String?
+  linkedin  String?
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  projects  ProjectTeam[]
+
+  @@map("teams")
+}
+
+model ProjectTeam {
+  id      Int    @id @default(autoincrement())
+  role    String
+  projectId Int
+  teamId  Int
+  project Project @relation(fields: [projectId], references: [id])
+  team    Team    @relation(fields: [teamId], references: [id])
+
+  @@map("project_teams")
+}
+
+model Partner {
+  id        Int       @id @default(autoincrement())
+  name      String
+  logo      String
+  website   String?
+  category  PartnerCategory
+  isActive  Boolean   @default(true)
+  order     Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("partners")
+}
+
+model Booking {
+  id          Int           @id @default(autoincrement())
+  brandName   String
+  contactName String
+  email       String
+  phone       String?
+  eventType   EventType
+  eventDate   DateTime?
+  location    String?
+  description String?
+  budget      Float?
+  status      BookingStatus  @default(PENDING)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  services    BookingService[]
+
+  @@map("bookings")
+}
+
+model BookingService {
+  id        Int     @id @default(autoincrement())
+  serviceId Int
+  bookingId Int
+  service   Service @relation(fields: [serviceId], references: [id])
+  booking   Booking @relation(fields: [bookingId], references: [id])
+
+  @@map("booking_services")
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum ServiceCategory {
+  EVENT_ORGANIZER
+  CREATIVE_AGENCY
+  TALENT_MANAGEMENT
+  BRAND_STRATEGY
+}
+
+enum ProjectCategory {
+  EVENT
+  CREATIVE
+  TALENT
+}
+
+enum PartnerCategory {
+  CORPORATE
+  CREATIVE
+  MEDIA
+  TALENT
+}
+
+enum EventType {
+  CORPORATE
+  WEDDING
+  EXHIBITION
+  CONCERT
+  FESTIVAL
+  OTHER
+}
+
+enum BookingStatus {
+  PENDING
+  CONTACTED
+  QUOTED
+  CONFIRMED
+  CANCELLED
+}
